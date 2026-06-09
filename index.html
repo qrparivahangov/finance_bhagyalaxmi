@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhagya Laxmi Finance - Loan Management System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    * {
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    :root {
+        --primary-red: #dc2626;
+        --dark-red: #991b1b;
+        --light-red: #ef4444;
+        --glossy-red: #f87171;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        min-height: 100vh;
+    }
+    
+    .glass-effect {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(220, 38, 0.1);
+    }
+    
+    .glossy-header {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .glossy-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shine 3s infinite;
+    }
+    
+    @keyframes shine {
+        to { left: 100%; }
+    }
+    
+    .btn-glossy {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+        box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-glossy::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .btn-glossy:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    
+    .btn-glossy:hover::before {
+        opacity: 1;
+    }
+    
+    .btn-glossy:active {
+        transform: translateY(0);
+    }
+    
+    .card-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(220, 38, 38, 0.1), 0 10px 10px -5px rgba(220, 38, 38, 0.04);
+    }
+    
+    .table-row {
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+    }
+    
+    .table-row:hover {
+        background: linear-gradient(90deg, rgba(254, 226, 226, 0.5) 0%, rgba(255, 255, 255, 0.5) 100%);
+        border-left-color: var(--primary-red);
+        transform: scale(1.005);
+    }
+    
+    .input-focus {
+        transition: all 0.3s ease;
+    }
+    
+    .input-focus:focus {
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+        border-color: var(--primary-red);
+    }
+    
+    .modal-backdrop {
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.2s ease;
+    }
+    
+    .modal-content {
+        animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(254, 242, 242, 0.9) 100%);
+        border: 1px solid rgba(220, 38, 38, 0.1);
+        box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.1);
+    }
+    
+    .badge-pending {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+    
+    .badge-upcoming {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+    }
+    
+    .badge-overdue {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar-track {
+        background: #fee2e2;
+        border-radius: 10px;
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border-radius: 10px;
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    }
+    
+    .page-view {
+        animation: pageSlide 0.3s ease;
+    }
+    
+    @keyframes pageSlide {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glossy-header text-white sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/20 p-3 rounded-xl backdrop-blur-sm">
+                        <i class="fas fa-landmark text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Bhagya Laxmi Finance</h1>
+                        <p class="text-red-100 text-xs sm:text-sm">Professional Loan Management System</p>
+                    </div>
+                </div>
+                <div class="hidden sm:flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-xs text-red-100">Total Customers</p>
+                        <p class="text-2xl font-bold" id="headerTotalCustomers">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="page-view">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="stat-card card-hover rounded-xl p-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Total Customers</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1" id="totalCustomers">0</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-red-500 to-red-600 p-3 rounded-xl text-white">
+                            <i class="fas fa-users text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card card-hover rounded-xl p-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Active Loans</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1" id="activeLoans">0</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
+                            <i class="fas fa-file-invoice-dollar text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card card-hover rounded-xl p-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Due This Week</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1" id="dueThisWeek">0</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-amber-500 to-amber-600 p-3 rounded-xl text-white">
+                            <i class="fas fa-calendar-alt text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card card-hover rounded-xl p-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Overdue</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-1" id="overdueLoans">0</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-red-600 to-red-700 p-3 rounded-xl text-white">
+                            <i class="fas fa-exclamation-triangle text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="glass-effect rounded-xl p-4 mb-6 card-hover">
+                <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+                    <div class="flex-1 relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search by name, mobile, or father name..." 
+                            class="w-full pl-12 pr-4 py-3 rounded-lg border border-gray-200 input-focus outline-none"
+                        >
+                    </div>
+                    <div class="flex gap-3">
+                        <select id="filterStatus" class="px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none bg-white">
+                            <option value="all">All Status</option>
+                            <option value="upcoming">Upcoming EMI</option>
+                            <option value="overdue">Overdue</option>
+                            <option value="thisWeek">Due This Week</option>
+                        </select>
+                        <button onclick="openAddCustomerModal()" class="btn-glossy text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2 whitespace-nowrap">
+                            <i class="fas fa-plus"></i>
+                            <span class="hidden sm:inline">Add Customer</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Table -->
+            <div class="glass-effect rounded-xl overflow-hidden card-hover">
+                <div class="overflow-x-auto scrollbar-custom">
+                    <table class="w-full">
+                        <thead class="bg-gradient-to-r from-red-600 to-red-700 text-white">
+                            <tr>
+                                <th class="px-4 py-4 text-left text-sm font-semibold">Customer Name</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold">Father Name</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold hidden lg:table-cell">Address</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold">Mobile</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold hidden sm:table-cell">Loan Date</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold hidden md:table-cell">Due Date</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold">Next EMI</th>
+                                <th class="px-4 py-4 text-left text-sm font-semibold">Status</th>
+                                <th class="px-4 py-4 text-center text-sm font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerTableBody" class="divide-y divide-gray-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="hidden py-16 text-center">
+                    <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-lg">No customers found</p>
+                    <button onclick="openAddCustomerModal()" class="mt-4 btn-glossy text-white px-6 py-2 rounded-lg font-semibold">
+                        Add Your First Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Detail View -->
+        <div id="detailView" class="hidden page-view">
+            <!-- Back Button -->
+            <button onclick="showDashboard()" class="btn-glossy text-white px-6 py-3 rounded-lg font-semibold mb-6 flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </button>
+
+            <!-- Customer Detail Card -->
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Left Column - Customer Info -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-effect rounded-xl p-6 card-hover">
+                        <div class="flex items-start justify-between mb-6">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900" id="detailCustomerName"></h2>
+                                <p class="text-gray-600 mt-1">S/o <span id="detailFatherName"></span></p>
+                            </div>
+                            <span id="detailStatusBadge" class="px-4 py-2 rounded-full text-white text-sm font-semibold"></span>
+                        </div>
+                        
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-red-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-phone text-red-600 mr-2"></i>Mobile</p>
+                                <p class="text-lg font-semibold text-gray-900" id="detailMobile"></p>
+                            </div>
+                            <div class="bg-red-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-calendar text-red-600 mr-2"></i>Loan Date</p>
+                                <p class="text-lg font-semibold text-gray-900" id="detailLoanDate"></p>
+                            </div>
+                            <div class="bg-red-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-calendar-check text-red-600 mr-2"></i>Due Date</p>
+                                <p class="text-lg font-semibold text-gray-900" id="detailDueDate"></p>
+                            </div>
+                            <div class="bg-red-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-money-bill-wave text-red-600 mr-2"></i>Loan Amount</p>
+                                <p class="text-lg font-semibold text-gray-900" id="detailLoanAmount"></p>
+                            </div>
+                            <div class="sm:col-span-2 bg-red-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-map-marker-alt text-red-600 mr-2"></i>Address</p>
+                                <p class="text-lg font-semibold text-gray-900" id="detailAddress"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EMI Schedule -->
+                    <div class="glass-effect rounded-xl p-6 card-hover">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <i class="fas fa-list-ul text-red-600"></i>
+                            EMI Schedule
+                        </h3>
+                        <div class="overflow-x-auto scrollbar-custom">
+                            <table class="w-full">
+                                <thead class="bg-gradient-to-r from-red-600 to-red-700 text-white">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold">EMI #</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold">Due Date</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold">Amount</th>
+                                        <th class="px-4 py-3 text-left text-sm font-semibold">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="emiScheduleBody" class="divide-y divide-gray-100">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Notes & Actions -->
+                <div class="space-y-6">
+                    <!-- EMI Info Card -->
+                    <div class="glass-effect rounded-xl p-6 card-hover">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">EMI Information</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">EMI Amount</span>
+                                <span class="font-bold text-gray-900" id="detailEmiAmount"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Total EMIs</span>
+                                <span class="font-bold text-gray-900" id="detailTotalEmis"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Paid EMIs</span>
+                                <span class="font-bold text-green-600" id="detailPaidEmis"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Remaining</span>
+                                <span class="font-bold text-red-600" id="detailRemainingEmis"></span>
+                            </div>
+                            <hr class="my-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 font-medium">Next EMI Date</span>
+                                <span class="font-bold text-red-600" id="detailNextEmi"></span>
+                            </div>
+                        </div>
+                        <button onclick="markEmiPaid()" class="btn-glossy text-white w-full py-3 rounded-lg font-semibold mt-4 flex items-center justify-center gap-2">
+                            <i class="fas fa-check-circle"></i>
+                            Mark EMI as Paid
+                        </button>
+                    </div>
+
+                    <!-- Notes Section -->
+                    <div class="glass-effect rounded-xl p-6 card-hover">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <i class="fas fa-sticky-note text-red-600"></i>
+                            Customer Notes
+                        </h3>
+                        <textarea 
+                            id="customerNote" 
+                            rows="6" 
+                            placeholder="Add notes about this customer..." 
+                            class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none resize-none mb-3"
+                        ></textarea>
+                        <button onclick="saveNote()" class="btn-glossy text-white w-full py-3 rounded-lg font-semibold flex items-center justify-center gap-2">
+                            <i class="fas fa-save"></i>
+                            Save Note
+                        </button>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="glass-effect rounded-xl p-6 card-hover">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Actions</h3>
+                        <div class="space-y-2">
+                            <button onclick="editCustomer()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
+                                <i class="fas fa-edit"></i>
+                                Edit Customer
+                            </button>
+                            <button onclick="deleteCustomer()" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
+                                <i class="fas fa-trash"></i>
+                                Delete Customer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Customer Modal -->
+    <div id="customerModal" class="hidden fixed inset-0 z-50 modal-backdrop bg-black/50 flex items-center justify-center p-4">
+        <div class="modal-content glass-effect rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scrollbar-custom">
+            <div class="glossy-header text-white px-6 py-4 rounded-t-2xl flex items-center justify-between">
+                <h3 class="text-xl font-bold" id="modalTitle">Add New Customer</h3>
+                <button onclick="closeModal()" class="text-white hover:bg-white/20 p-2 rounded-lg transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="customerForm" class="p-6">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Customer Name *</label>
+                        <input type="text" name="customerName" required class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Father Name *</label>
+                        <input type="text" name="fatherName" required class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Address *</label>
+                        <textarea name="address" required rows="2" class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Mobile Number *</label>
+                        <input type="tel" name="mobile" required pattern="[0-9]{10}" class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Loan Amount *</label>
+                        <input type="number" name="loanAmount" required min="1000" class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Loan Date *</label>
+                        <input type="date" name="loanDate" required class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Due Date *</label>
+                        <input type="date" name="dueDate" required class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">EMI Amount *</label>
+                        <input type="number" name="emiAmount" required min="100" class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Total EMI Count *</label>
+                        <input type="number" name="totalEmis" required min="1" class="w-full px-4 py-3 rounded-lg border border-gray-200 input-focus outline-none">
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 btn-glossy text-white py-3 rounded-lg font-semibold">
+                        <span id="submitButtonText">Add Customer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 glass-effect rounded-xl px-6 py-4 shadow-2xl">
+        <div class="flex items-center gap-3">
+            <i id="toastIcon" class="text-2xl"></i>
+            <p id="toastMessage" class="font-semibold text-gray-900"></p>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let customers = [];
+        let currentCustomerId = null;
+        let editMode = false;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCustomers();
+            if (customers.length === 0) {
+                loadSampleData();
+            }
+            renderCustomers();
+            updateStats();
+            setupEventListeners();
+        });
+
+        // LocalStorage Functions
+        function loadCustomers() {
+            const stored = localStorage.getItem('bhagyaLaxmiCustomers');
+            customers = stored ? JSON.parse(stored) : [];
+        }
+
+        function saveCustomers() {
+            localStorage.setItem('bhagyaLaxmiCustomers', JSON.stringify(customers));
+            updateStats();
+        }
+
+        function loadSampleData() {
+            const today = new Date();
+            const sampleData = [
+                {
+                    id: Date.now() + 1,
+                    customerName: 'Rajesh Kumar',
+                    fatherName: 'Suresh Kumar',
+                    address: '123 MG Road, Jaipur, Rajasthan 302001',
+                    mobile: '9876543210',
+                    loanAmount: 50000,
+                    loanDate: formatDate(new Date(today.getFullYear(), today.getMonth() - 2, 5)),
+                    dueDate: formatDate(new Date(today.getFullYear(), today.getMonth() + 10, 5)),
+                    emiAmount: 4500,
+                    totalEmis: 12,
+                    paidEmis: 2,
+                    note: 'Regular customer. Always pays on time.'
+                },
+                {
+                    id: Date.now() + 2,
+                    customerName: 'Priya Sharma',
+                    fatherName: 'Mohan Sharma',
+                    address: '456 Sardar Patel Marg, Udaipur, Rajasthan 313001',
+                    mobile: '9876543211',
+                    loanAmount: 100000,
+                    loanDate: formatDate(new Date(today.getFullYear(), today.getMonth() - 1, 10)),
+                    dueDate: formatDate(new Date(today.getFullYear(), today.getMonth() + 9, 10)),
+                    emiAmount: 11000,
+                    totalEmis: 10,
+                    paidEmis: 1,
+                    note: 'Business loan for shop expansion.'
+                },
+                {
+                    id: Date.now() + 3,
+                    customerName: 'Amit Patel',
+                    fatherName: 'Ramesh Patel',
+                    address: '789 Nehru Bazaar, Jodhpur, Rajasthan 342001',
+                    mobile: '9876543212',
+                    loanAmount: 75000,
+                    loanDate: formatDate(new Date(today.getFullYear(), today.getMonth() - 3, 15)),
+                    dueDate: formatDate(new Date(today.getFullYear(), today.getMonth() + 3, 15)),
+                    emiAmount: 7000,
+                    totalEmis: 12,
+                    paidEmis: 3,
+                    note: 'Contacted last week regarding payment.'
+                }
+            ];
+            customers = sampleData;
+            saveCustomers();
+        }
+
+        // Utility Functions
+        function formatDate(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDisplayDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function calculateNextEmiDate(loanDate, paidEmis) {
+            const date = new Date(loanDate);
+            date.setMonth(date.getMonth() + paidEmis + 1);
+            return formatDate(date);
+        }
+
+        function getEmiStatus(customer) {
+            const nextEmiDate = new Date(calculateNextEmiDate(customer.loanDate, customer.paidEmis));
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            nextEmiDate.setHours(0, 0, 0, 0);
+            
+            const diffTime = nextEmiDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (customer.paidEmis >= customer.totalEmis) return { status: 'completed', label: 'Completed', class: 'bg-green-500' };
+            if (diffDays < 0) return { status: 'overdue', label: 'Overdue', class: 'badge-overdue' };
+            if (diffDays <= 7) return { status: 'thisWeek', label: 'Due Soon', class: 'badge-pending' };
+            return { status: 'upcoming', label: 'Upcoming', class: 'badge-upcoming' };
+        }
+
+        // Render Functions
+        function renderCustomers() {
+            const tbody = document.getElementById('customerTableBody');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('filterStatus').value;
+            
+            let filtered = customers.filter(c => {
+                const matchesSearch = c.customerName.toLowerCase().includes(searchTerm) ||
+                                    c.fatherName.toLowerCase().includes(searchTerm) ||
+                                    c.mobile.includes(searchTerm);
+                if (!matchesSearch) return false;
+                
+                if (filterStatus === 'all') return true;
+                const status = getEmiStatus(c);
+                if (filterStatus === 'overdue') return status.status === 'overdue';
+                if (filterStatus === 'thisWeek') return status.status === 'thisWeek';
+                if (filterStatus === 'upcoming') return status.status === 'upcoming';
+                return true;
+            });
+
+            document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
+            
+            tbody.innerHTML = filtered.map(customer => {
+                const status = getEmiStatus(customer);
+                const nextEmiDate = calculateNextEmiDate(customer.loanDate, customer.paidEmis);
+                return `
+                    <tr class="table-row">
+                        <td class="px-4 py-4">
+                            <button onclick="showCustomerDetail(${customer.id})" class="text-red-600 hover:text-red-800 font-semibold hover:underline">
+                                ${customer.customerName}
+                            </button>
+                        </td>
+                        <td class="px-4 py-4 text-gray-700">${customer.fatherName}</td>
+                        <td class="px-4 py-4 text-gray-600 text-sm hidden lg:table-cell">${customer.address}</td>
+                        <td class="px-4 py-4 text-gray-700">${customer.mobile}</td>
+                        <td class="px-4 py-4 text-gray-600 text-sm hidden sm:table-cell">${formatDisplayDate(customer.loanDate)}</td>
+                        <td class="px-4 py-4 text-gray-600 text-sm hidden md:table-cell">${formatDisplayDate(customer.dueDate)}</td>
+                        <td class="px-4 py-4 text-gray-900 font-semibold">${formatDisplayDate(nextEmiDate)}</td>
+                        <td class="px-4 py-4">
+                            <span class="px-3 py-1 rounded-full text-white text-xs font-semibold ${status.class}">
+                                ${status.label}
+                            </span>
+                        </td>
+                        <td class="px-4 py-4 text-center">
+                            <button onclick="showCustomerDetail(${customer.id})" class="text-red-600 hover:text-red-800 p-2 hover:bg-red-50 rounded-lg transition">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const total = customers.length;
+            const active = customers.filter(c => c.paidEmis < c.totalEmis).length;
+            const dueThisWeek = customers.filter(c => getEmiStatus(c).status === 'thisWeek').length;
+            const overdue = customers.filter(c => getEmiStatus(c).status === 'overdue').length;
+            
+            document.getElementById('totalCustomers').textContent = total;
+            document.getElementById('activeLoans').textContent = active;
+            document.getElementById('dueThisWeek').textContent = dueThisWeek;
+            document.getElementById('overdueLoans').textContent = overdue;
+            document.getElementById('headerTotalCustomers').textContent = total;
+        }
+
+        // Modal Functions
+        function openAddCustomerModal() {
+            editMode = false;
+            document.getElementById('modalTitle').textContent = 'Add New Customer';
+            document.getElementById('submitButtonText').textContent = 'Add Customer';
+            document.getElementById('customerForm').reset();
+            document.getElementById('customerModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customerModal').classList.add('hidden');
+        }
+
+        function editCustomer() {
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (!customer) return;
+            
+            editMode = true;
+            document.getElementById('modalTitle').textContent = 'Edit Customer';
+            document.getElementById('submitButtonText').textContent = 'Update Customer';
+            
+            const form = document.getElementById('customerForm');
+            form.customerName.value = customer.customerName;
+            form.fatherName.value = customer.fatherName;
+            form.address.value = customer.address;
+            form.mobile.value = customer.mobile;
+            form.loanAmount.value = customer.loanAmount;
+            form.loanDate.value = customer.loanDate;
+            form.dueDate.value = customer.dueDate;
+            form.emiAmount.value = customer.emiAmount;
+            form.totalEmis.value = customer.totalEmis;
+            
+            document.getElementById('customerModal').classList.remove('hidden');
+        }
+
+        // Customer Detail Functions
+        function showCustomerDetail(id) {
+            currentCustomerId = id;
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            const status = getEmiStatus(customer);
+            const nextEmiDate = calculateNextEmiDate(customer.loanDate, customer.paidEmis);
+            
+            document.getElementById('detailCustomerName').textContent = customer.customerName;
+            document.getElementById('detailFatherName').textContent = customer.fatherName;
+            document.getElementById('detailMobile').textContent = customer.mobile;
+            document.getElementById('detailLoanDate').textContent = formatDisplayDate(customer.loanDate);
+            document.getElementById('detailDueDate').textContent = formatDisplayDate(customer.dueDate);
+            document.getElementById('detailLoanAmount').textContent = `₹${customer.loanAmount.toLocaleString('en-IN')}`;
+            document.getElementById('detailAddress').textContent = customer.address;
+            
+            const statusBadge = document.getElementById('detailStatusBadge');
+            statusBadge.textContent = status.label;
+            statusBadge.className = `px-4 py-2 rounded-full text-white text-sm font-semibold ${status.class}`;
+            
+            document.getElementById('detailEmiAmount').textContent = `₹${customer.emiAmount.toLocaleString('en-IN')}`;
+            document.getElementById('detailTotalEmis').textContent = customer.totalEmis;
+            document.getElementById('detailPaidEmis').textContent = customer.paidEmis;
+            document.getElementById('detailRemainingEmis').textContent = customer.totalEmis - customer.paidEmis;
+            document.getElementById('detailNextEmi').textContent = customer.paidEmis >= customer.totalEmis ? 'Completed' : formatDisplayDate(nextEmiDate);
+            
+            document.getElementById('customerNote').value = customer.note || '';
+            
+            renderEmiSchedule(customer);
+            
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+        }
+
+        function renderEmiSchedule(customer) {
+            const tbody = document.getElementById('emiScheduleBody');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            let schedule = '';
+            for (let i = 0; i < customer.totalEmis; i++) {
+                const emiDate = new Date(customer.loanDate);
+                emiDate.setMonth(emiDate.getMonth() + i + 1);
+                emiDate.setHours(0, 0, 0, 0);
+                
+                let status, statusClass, bgClass;
+                if (i < customer.paidEmis) {
+                    status = 'Paid';
+                    statusClass = 'text-green-600';
+                    bgClass = 'bg-green-50';
+                } else if (emiDate < today) {
+                    status = 'Overdue';
+                    statusClass = 'text-red-600';
+                    bgClass = 'bg-red-50';
+                } else if (i === customer.paidEmis) {
+                    status = 'Next Due';
+                    statusClass = 'text-blue-600';
+                    bgClass = 'bg-blue-50';
+                } else {
+                    status = 'Pending';
+                    statusClass = 'text-gray-600';
+                    bgClass = '';
+                }
+                
+                schedule += `
+                    <tr class="${bgClass}">
+                        <td class="px-4 py-3 text-gray-900 font-semibold">${i + 1}</td>
+                        <td class="px-4 py-3 text-gray-700">${formatDisplayDate(emiDate)}</td>
+                        <td class="px-4 py-3 text-gray-900 font-semibold">₹${customer.emiAmount.toLocaleString('en-IN')}</td>
+                        <td class="px-4 py-3 ${statusClass} font-semibold">${status}</td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = schedule;
+        }
+
+        function showDashboard() {
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            renderCustomers();
+        }
+
+        function markEmiPaid() {
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (!customer) return;
+            
+            if (customer.paidEmis >= customer.totalEmis) {
+                showToast('All EMIs already paid!', 'error');
+                return;
+            }
+            
+            customer.paidEmis++;
+            saveCustomers();
+            showCustomerDetail(currentCustomerId);
+            showToast('EMI marked as paid successfully!', 'success');
+        }
+
+        function saveNote() {
+            const customer = customers.find(c => c.id === currentCustomerId);
+            if (!customer) return;
+            
+            customer.note = document.getElementById('customerNote').value;
+            saveCustomers();
+            showToast('Note saved successfully!', 'success');
+        }
+
+        function deleteCustomer() {
+            if (!confirm('Are you sure you want to delete this customer? This action cannot be undone.')) return;
+            
+            customers = customers.filter(c => c.id !== currentCustomerId);
+            saveCustomers();
+            showToast('Customer deleted successfully!', 'success');
+            showDashboard();
+        }
+
+        // Form Handler
+        function setupEventListeners() {
+            document.getElementById('customerForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                
+                const customerData = {
+                    customerName: formData.get('customerName'),
+                    fatherName: formData.get('fatherName'),
+                    address: formData.get('address'),
+                    mobile: formData.get('mobile'),
+                    loanAmount: parseInt(formData.get('loanAmount')),
+                    loanDate: formData.get('loanDate'),
+                    dueDate: formData.get('dueDate'),
+                    emiAmount: parseInt(formData.get('emiAmount')),
+                    totalEmis: parseInt(formData.get('totalEmis')),
+                    paidEmis: 0,
+                    note: ''
+                };
+                
+                if (editMode) {
+                    const index = customers.findIndex(c => c.id === currentCustomerId);
+                    customers[index] = { ...customers[index], ...customerData };
+                    showToast('Customer updated successfully!', 'success');
+                } else {
+                    customerData.id = Date.now();
+                    customers.push(customerData);
+                    showToast('Customer added successfully!', 'success');
+                }
+                
+                saveCustomers();
+                renderCustomers();
+                closeModal();
+                
+                if (editMode) {
+                    showCustomerDetail(currentCustomerId);
+                }
+            });
+            
+            document.getElementById('searchInput').addEventListener('input', renderCustomers);
+            document.getElementById('filterStatus').addEventListener('change', renderCustomers);
+            
+            document.getElementById('customerModal').addEventListener('click', (e) => {
+                if (e.target.id === 'customerModal') closeModal();
+            });
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+            
+            msg.textContent = message;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle text-2xl text-green-600';
+            } else {
+                icon.className = 'fas fa-exclamation-circle text-2xl text-red-600';
+            }
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
